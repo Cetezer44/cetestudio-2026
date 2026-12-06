@@ -2,7 +2,9 @@
   'use strict';
 
   /* ---------------- Données ---------------- */
-  const PROJECTS = [
+  // Contenu géré dans le dashboard (page « CMS ») ; ces valeurs servent de secours si le flux ne répond pas.
+  const FEED = 'https://dashboard.cete.studio/api/public.php';
+  let PROJECTS = [
     { name: 'Naostage', services: ['Webdesign', 'Développement Webflow'], year: '2026', url: 'https://www.naostage.com/', img: 'assets/naostage.jpg' },
     { name: 'Marsea',   services: ['Développement Webflow'],               year: '2026', url: 'https://www.centremarsea.com/', img: 'assets/marsea.jpg' },
     { name: 'AMCA',     services: ['Branding', 'Webdesign', 'Développement Webflow'], year: '2025', url: 'https://www.amcaparis.com/', img: 'assets/amca.jpg' },
@@ -10,7 +12,7 @@
   ];
   const AUTOPLAY = 6000;      // passage auto toutes les 6 s
   const SCROLL_LOCK = 1100;   // anti-rafale molette / trackpad
-  const N = PROJECTS.length;
+  let N = PROJECTS.length;
   const mod = (n) => ((n % N) + N) % N;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,17 +55,48 @@
       el.appendChild(l);
     });
   }
-  document.querySelectorAll('.roll').forEach(roll);
 
   /* ---------------- Slider : images ---------------- */
   const stage = $('stage');
-  const slides = PROJECTS.map((p) => {
+  let slides = [];
+  function buildSlides() {
+    slides = PROJECTS.map((p) => {
     const s = document.createElement('div');
     s.className = 'slide';
     s.innerHTML = `<div class="drift" style="position:absolute;inset:0"><img src="${p.img}" alt="" decoding="async"></div>`;
     stage.appendChild(s);
     return s;
-  });
+    });
+  }
+
+  /* ---------------- Contenu du CMS (dashboard) ---------------- */
+  const escHTML = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '');
+  async function loadFeed() {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 2500);
+      const res = await fetch(FEED, { signal: ctrl.signal, mode: 'cors', credentials: 'omit' });
+      clearTimeout(t);
+      if (!res.ok) return;
+      const f = await res.json();
+      const list = (f.slides || []).filter((x) => x && x.name && safeUrl(x.img)).map((x) => ({
+        name: String(x.name), services: Array.isArray(x.services) ? x.services.map(String) : [], year: String(x.year || ''), url: safeUrl(x.url), img: x.img,
+      }));
+      if (list.length) { PROJECTS = list; N = list.length; }
+      const c = f.contact || {};
+      if (c.title) $('contactTitle').textContent = c.title;
+      if (c.email) { const a = $('contactMail'); a.textContent = c.email; a.href = 'mailto:' + c.email; }
+      if (c.phone) { const a = $('contactTel'); a.textContent = c.phone; a.href = 'tel:' + (c.tel || c.phone.replace(/\s/g, '')); }
+      $('contactMail').parentElement.hidden = !c.email && c.email !== undefined;
+      $('contactTel').parentElement.hidden = !c.phone && c.phone !== undefined;
+      if (typeof f.copyright === 'string') $('copyright').textContent = f.copyright;
+      if (Array.isArray(f.socials)) {
+        $('socials').innerHTML = f.socials.filter((x) => x.label && safeUrl(x.url))
+          .map((x) => `<a class="up t13 roll" href="${escHTML(x.url)}" target="_blank" rel="noopener">${escHTML(x.label)}</a>`).join('');
+      }
+    } catch (e) { /* hors ligne ou dashboard indisponible : contenu de secours */ }
+  }
 
   /* ---------------- Slider : liste + bande ---------------- */
   const list = $('list');
@@ -312,6 +345,9 @@
 
   async function intro() {
     // préchargement de la 1re image
+    await loadFeed();
+    document.querySelectorAll('.roll').forEach(roll);
+    buildSlides();
     const first = new Image();
     first.src = PROJECTS[0].img;
     const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();

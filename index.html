@@ -6,6 +6,7 @@
   <title>Cété Studio — Studio de design digital</title>
   <meta name="description" content="Cété Studio, studio de design digital : branding, webdesign et développement Webflow.">
   <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://dashboard.cete.studio" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400&display=swap" rel="stylesheet">
@@ -37,8 +38,8 @@
 
     <!-- Navigation -->
     <button class="nav-contact up t13 chrome roll" id="openContact" type="button">contact</button>
-    <p class="foot-copy up t13 chrome">© 2026</p>
-    <nav class="foot-links chrome" aria-label="Réseaux">
+    <p class="foot-copy up t13 chrome" id="copyright">© 2026</p>
+    <nav class="foot-links chrome" id="socials" aria-label="Réseaux">
       <a class="up t13 roll" href="https://www.instagram.com/cete.studio_/" target="_blank" rel="noopener">Instagram</a>
       <a class="up t13 roll" href="https://www.awwwards.com/cetestudio/" target="_blank" rel="noopener">Awwwards</a>
     </nav>
@@ -54,10 +55,10 @@
 
     <!-- Contact -->
     <aside class="contact-panel" id="contactPanel" aria-label="Contact" aria-hidden="true">
-      <h2 class="contact-title fade">Contact</h2>
+      <h2 class="contact-title fade" id="contactTitle">Contact</h2>
       <div class="contact-rows">
-        <div class="contact-row fade" style="--d:.08s"><a class="roll" href="mailto:cetestudio.pro@gmail.com">cetestudio.pro@gmail.com</a></div>
-        <div class="contact-row fade" style="--d:.16s"><a class="roll" href="tel:+33658026687">06 58 02 66 87</a></div>
+        <div class="contact-row fade" style="--d:.08s"><a class="roll" id="contactMail" href="mailto:cetestudio.pro@gmail.com">cetestudio.pro@gmail.com</a></div>
+        <div class="contact-row fade" style="--d:.16s"><a class="roll" id="contactTel" href="tel:+33658026687">06 58 02 66 87</a></div>
       </div>
     </aside>
   </div>
