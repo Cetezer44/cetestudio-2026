@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body class="is-loading">
 
@@ -57,8 +57,10 @@
     <aside class="contact-panel" id="contactPanel" aria-label="Contact" aria-hidden="true">
       <h2 class="contact-title fade" id="contactTitle">Contact</h2>
       <div class="contact-rows">
-        <div class="contact-row fade" style="--d:.08s"><a class="roll" id="contactMail" href="mailto:cetestudio.pro@gmail.com">cetestudio.pro@gmail.com</a></div>
-        <div class="contact-row fade" style="--d:.16s"><a class="roll" id="contactTel" href="tel:+33658026687">06 58 02 66 87</a></div>
+        <div class="contact-row fade" style="--d:.08s"><button class="contact-hit" id="contactMail" type="button" data-email="cetestudio.pro@gmail.com" aria-label="Copier l'adresse e-mail"><span class="roll" id="contactMailText">cetestudio.pro@gmail.com</span></button></div>
+        <div class="contact-row fade" style="--d:.16s"><a class="contact-hit" href="tel:+33658026687" id="contactTelLink"><span class="roll" id="contactTel">06 58 02 66 87</span></a></div>
+        <div class="contact-row contact-row-close fade" style="--d:.24s"><button class="contact-hit" id="closeContact" type="button" aria-label="Fermer le contact"><svg viewBox="0 0 15 15" width="14" height="14" aria-hidden="true"><path d="M1 1l13 13M14 1L1 14" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button></div>
+        <p class="sr-only" id="copyStatus" role="status" aria-live="polite"></p>
       </div>
     </aside>
   </div>
@@ -69,6 +71,6 @@
     <span class="cursor-close">Fermer</span>
   </div>
 
-  <script src="main.js?v=3"></script>
+  <script src="main.js?v=4"></script>
 </body>
 </html>

@@ -29,12 +29,22 @@
     const wrap = document.createElement('span');
     wrap.className = 'split';
     wrap.setAttribute('aria-hidden', 'true');
-    [...txt].forEach((c, i) => {
-      const s = document.createElement('span');
-      s.className = 'ch' + (c === ' ' ? ' sp' : '');
-      s.style.setProperty('--i', i);
-      s.textContent = c === ' ' ? ' ' : c;
-      wrap.appendChild(s);
+    // un masque par mot (et de vrais espaces entre les mots) : le texte peut passer à la ligne
+    let i = 0;
+    txt.split(' ').forEach((word, wi) => {
+      if (wi) wrap.appendChild(document.createTextNode(' '));
+      if (wi === 2 && el.id === 'claim') { const br = document.createElement('br'); br.className = 'br-m'; wrap.appendChild(br); } // « studio de / design digital » sur smartphone
+      const w = document.createElement('span');
+      w.className = 'w';
+      [...word].forEach((c) => {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.style.setProperty('--i', i++);
+        s.textContent = c;
+        w.appendChild(s);
+      });
+      wrap.appendChild(w);
+      i++;
     });
     el.appendChild(wrap);
     return wrap;
@@ -86,10 +96,10 @@
       if (list.length) { PROJECTS = list; N = list.length; }
       const c = f.contact || {};
       if (c.title) $('contactTitle').textContent = c.title;
-      if (c.email) { const a = $('contactMail'); a.textContent = c.email; a.href = 'mailto:' + c.email; }
-      if (c.phone) { const a = $('contactTel'); a.textContent = c.phone; a.href = 'tel:' + (c.tel || c.phone.replace(/\s/g, '')); }
+      if (c.email) { $('contactMailText').textContent = c.email; $('contactMail').dataset.email = c.email; }
+      if (c.phone) { $('contactTel').textContent = c.phone; $('contactTelLink').href = 'tel:' + (c.tel || c.phone.replace(/\s/g, '')); }
       $('contactMail').parentElement.hidden = !c.email && c.email !== undefined;
-      $('contactTel').parentElement.hidden = !c.phone && c.phone !== undefined;
+      $('contactTelLink').parentElement.hidden = !c.phone && c.phone !== undefined;
       if (typeof f.copyright === 'string') $('copyright').textContent = f.copyright;
       if (Array.isArray(f.socials)) {
         $('socials').innerHTML = f.socials.filter((x) => x.label && safeUrl(x.url))
@@ -105,8 +115,18 @@
   const rows = new Map(); // index absolu -> élément
   const RANGE = 5;
 
-  const rowY = (d) => (d === 0 ? 0 : Math.sign(d) * (45 + 35 * (Math.abs(d) - 1)));
-  const rowOpacity = (d) => (d === 0 ? 0 : Math.max(0, 1 - Math.abs(d) * 0.2));
+  // Desktop : 4 projets de part et d'autre de la bande (maquette 1440). Smartphone : 2 de chaque côté (maquette 390).
+  const mobile = matchMedia('(max-width: 767px)');
+  const rowY = (d) => {
+    if (d === 0) return 0;
+    if (mobile.matches) return d < 0 ? -35 * -d : 57 + 35 * (d - 1);
+    return Math.sign(d) * (45 + 35 * (Math.abs(d) - 1));
+  };
+  const rowOpacity = (d) => {
+    if (d === 0) return 0;
+    if (mobile.matches) return Math.abs(d) === 1 ? 0.8 : Math.abs(d) === 2 ? 0.4 : 0;
+    return Math.max(0, 1 - Math.abs(d) * 0.2);
+  };
 
   function placeRow(el, d) {
     el.style.transform = `translate3d(0, ${rowY(d)}px, 0)`;
@@ -277,6 +297,39 @@
     updateCursorMode();
   }
   openBtn.addEventListener('click', (e) => { e.stopPropagation(); openContact(); });
+  $('closeContact').addEventListener('click', (e) => { e.stopPropagation(); closeContact(); });
+
+  /* ---------------- Copie de l'e-mail ---------------- */
+  // Le texte change lettre par lettre : « Adresse mail copiée », puis l'adresse revient.
+  function swapText(el, from, to) {
+    const line = (t) => `<span class="sw-line">${[...t].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : escHTML(c)}</span>`).join('')}</span>`;
+    el.innerHTML = `<span class="swap" aria-hidden="true">${line(from)}${line(to)}</span>`;
+    const sw = el.firstChild;
+    sw.getBoundingClientRect();
+    requestAnimationFrame(() => sw.classList.add('go'));
+  }
+  const mailBtn = $('contactMail');
+  const mailText = $('contactMailText');
+  const COPIED = 'Adresse mail copiée';
+  let copyTimers = [];
+  mailBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const email = mailBtn.dataset.email;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch (err) {
+      location.href = 'mailto:' + email; // presse-papiers indisponible : ouverture de la messagerie
+      return;
+    }
+    $('copyStatus').textContent = COPIED;
+    copyTimers.forEach(clearTimeout);
+    swapText(mailText, email, COPIED);
+    copyTimers = [
+      setTimeout(() => swapText(mailText, COPIED, email), 1800),
+      // retour à l'état normal (effet de survol lettre par lettre)
+      setTimeout(() => { mailText.textContent = email; roll(mailText); $('copyStatus').textContent = ''; }, 2700),
+    ];
+  });
   document.addEventListener('click', (e) => {
     if (frozen && !panel.contains(e.target)) closeContact();
   });
@@ -339,6 +392,10 @@
 
   function layoutLoader() {
     const vw = innerWidth;
+    if (mobile.matches) { // smartphone : le logo reste centré puis rejoint la gauche, le petit claim est centré dessous
+      const c = vw / 2 - 27.5 - 20;
+      return { center: c, group: c, claimLeft: (vw - claimSmallEl.offsetWidth) / 2 };
+    }
     const pad = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pad')) || 40;
     const groupW = Math.min(626, vw - 2 * pad);
     const groupL = (vw - groupW) / 2;
