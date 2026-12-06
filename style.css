@@ -318,9 +318,9 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 }
 .contact-row-close { display: none; }
 /* Remplacement de texte (copie de l'e-mail) : les lettres sortent par le haut, les nouvelles entrent par le bas */
-.swap { position: relative; display: inline-block; overflow: hidden; vertical-align: top; line-height: 1; padding: 0.06em 0; }
-.swap .sw-line { display: inline-flex; white-space: pre; }
-.swap .sw-line + .sw-line { position: absolute; left: 50%; top: 0.06em; transform: translateX(-50%); }
+/* Les deux lignes partagent la même cellule : le masque prend la largeur de la plus longue */
+.swap { display: inline-grid; justify-items: center; overflow: hidden; vertical-align: top; line-height: 1; padding: 0.06em 0; }
+.swap .sw-line { grid-area: 1 / 1; display: inline-flex; white-space: pre; }
 .swap .sw-line span { display: inline-block; transition: transform 0.6s var(--ease-out); transition-delay: calc(var(--i) * 14ms); }
 .swap .sw-line + .sw-line span { transform: translateY(115%); }
 .swap.go .sw-line:first-child span { transform: translateY(-115%); }
