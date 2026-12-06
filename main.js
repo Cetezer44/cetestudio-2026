@@ -11,7 +11,7 @@
     { name: 'Joakim',   services: ['Branding', 'Webdesign', 'Développement Webflow'], year: '2026', url: 'https://latabledejoakim.fr/', img: 'assets/joakim.jpg' },
   ];
   const AUTOPLAY = 6000;      // passage auto toutes les 6 s
-  const SCROLL_LOCK = 1100;   // anti-rafale molette / trackpad
+  const SCROLL_LOCK = 950;    // anti-rafale molette / trackpad
   let N = PROJECTS.length;
   const mod = (n) => ((n % N) + N) % N;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -230,7 +230,7 @@
     showSlide(current);
     renderList(current, dir);
     setBand(PROJECTS[mod(current)], dir);
-    setTimeout(() => { busy = false; }, 900);
+    setTimeout(() => { busy = false; }, 850);
     if (user) restartAuto();
   }
 
@@ -241,13 +241,17 @@
   }
 
   // Molette / trackpad
-  let lastWheel = 0;
+  // Verrou fixe (non prolongé) + détection d'un nouveau geste : l'inertie du trackpad
+  // décroît, un nouveau geste repart à la hausse ou arrive après une pause.
+  let lockUntil = 0, lastT = 0, lastAbs = 0;
   window.addEventListener('wheel', (e) => {
     e.preventDefault();
-    if (Math.abs(e.deltaY) < 8) return;
-    const now = Date.now();
-    if (now - lastWheel < SCROLL_LOCK) { lastWheel = now; return; }
-    lastWheel = now;
+    const now = performance.now();
+    const abs = Math.abs(e.deltaY);
+    const fresh = now - lastT > 160 || abs > lastAbs + 6;
+    lastT = now; lastAbs = abs;
+    if (abs < 4 || now < lockUntil || !fresh) return;
+    lockUntil = now + SCROLL_LOCK;
     go(e.deltaY > 0 ? 1 : -1, true);
   }, { passive: false });
 
