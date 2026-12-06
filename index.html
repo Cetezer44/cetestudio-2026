@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cété Studio — Studio de design digital</title>
+  <meta name="description" content="Cété Studio, studio de design digital : branding, webdesign et développement Webflow.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="is-loading">
+
+  <!-- Images de fond -->
+  <div class="stage" id="stage"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Fond du loader (clair → noir → fondu sur le slider) -->
+  <div class="loader-bg" aria-hidden="true"></div>
+
+  <div class="ui">
+    <!-- Logo -->
+    <a class="logo" id="logo" href="/" aria-label="Cété Studio — accueil">
+      <svg viewBox="0 0 55 18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M7.12265 17.0891C2.97663 17.0891 -6.13389e-07 14.0327 -4.33322e-07 9.91325C-2.53255e-07 5.7938 3.02979 2.73744 7.12265 2.73744C9.93983 2.73744 12.3583 4.11945 13.448 6.80373L11.1624 7.9997C10.684 6.51138 9.16909 5.18253 7.12265 5.18253C4.57126 5.18253 2.71086 7.14923 2.71086 9.91325C2.71086 12.7836 4.65099 14.644 7.12265 14.644C8.98305 14.644 10.684 13.6606 11.375 11.6673L13.634 12.7304C12.571 15.707 10.0196 17.0891 7.12265 17.0891Z"/>
+        <path d="M22.3262 17.0891C18.2865 17.0891 15.4427 14.139 15.4427 9.83352C15.4427 5.58118 18.4725 2.73744 22.3528 2.73744C26.4988 2.73744 28.8642 5.90011 28.8642 9.51459C28.8642 10.0461 28.8376 10.5511 28.7844 10.87L18.1004 10.87C18.4459 13.262 20.0937 14.7503 22.3793 14.7503C24.0803 14.7503 25.5154 13.9795 26.2862 12.7304L28.2529 14.0061C27.1898 15.8134 25.0902 17.0891 22.3262 17.0891ZM18.127 8.63755L26.2862 8.63755C26.2596 6.69742 24.6118 5.04964 22.3262 5.04964C20.014 5.04964 18.5257 6.56454 18.127 8.63755Z"/>
+        <path d="M36.6305 16.7436C34.5043 16.7436 32.9097 15.6273 32.9097 13.0493L32.9097 5.42172L30.5177 5.42172L30.5177 3.08294L32.9628 3.08294L32.9628 -8.49427e-07L35.5674 -8.49427e-07L35.5674 3.08294L39.6337 3.08294L39.6337 5.42172L35.5674 5.42172L35.5674 12.9165C35.5674 13.9795 36.1255 14.3782 36.9494 14.3782L39.3945 14.3782L39.3945 16.7436L36.6305 16.7436Z"/>
+        <path d="M48.462 17.0891C44.4223 17.0891 41.5786 14.139 41.5786 9.83352C41.5786 5.58118 44.6084 2.73744 48.4886 2.73744C52.6346 2.73744 55 5.90011 55 9.51459C55 10.0461 54.9734 10.5511 54.9203 10.87L44.2363 10.87C44.5818 13.262 46.2296 14.7503 48.5152 14.7503C50.2161 14.7503 51.6513 13.9795 52.422 12.7304L54.3887 14.0061C53.3256 15.8134 51.2261 17.0891 48.462 17.0891ZM44.2629 8.63755L52.422 8.63755C52.3954 6.69742 50.7477 5.04964 48.462 5.04964C46.1498 5.04964 44.6615 6.56454 44.2629 8.63755Z"/>
+      </svg>
+    </a>
+
+    <!-- Claim (loader : petit / home : grand) -->
+    <p class="claim-small" id="claimSmall" aria-hidden="true" data-split>studio de design digital.</p>
+    <h1 class="claim" id="claim" data-split>studio de design digital</h1>
+
+    <!-- Navigation -->
+    <button class="nav-contact up t13 chrome roll" id="openContact" type="button">contact</button>
+    <p class="foot-copy up t13 chrome">© 2026</p>
+    <nav class="foot-links chrome" aria-label="Réseaux">
+      <a class="up t13 roll" href="https://www.instagram.com/cete.studio_/" target="_blank" rel="noopener">Instagram</a>
+      <a class="up t13 roll" href="https://www.awwwards.com/cetestudio/" target="_blank" rel="noopener">Awwwards</a>
+    </nav>
+
+    <!-- Projets -->
+    <div class="projects" id="projects">
+      <div class="list reveal-list" id="list" aria-hidden="true"></div>
+      <a class="band reveal-list" id="band" href="#" target="_blank" rel="noopener">
+        <span class="band-inner" id="bandInner"></span>
+        <svg class="band-arrow" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M0.353516 10.5L0.707069 10.8536L10.7071 0.853553L10.3535 0.499999L9.99996 0.146446L-3.77595e-05 10.1464L0.353516 10.5ZM10.8535 0.499999C10.8535 0.223857 10.6297 -6.21616e-07 10.3535 -7.36418e-07L5.85352 -1.46362e-07C5.57737 -3.03311e-07 5.35352 0.223857 5.35352 0.5C5.35352 0.776142 5.57737 1 5.85352 1L9.85352 0.999999L9.85352 5C9.85352 5.27614 10.0774 5.5 10.3535 5.5C10.6297 5.5 10.8535 5.27614 10.8535 5L10.8535 0.499999Z" fill="#0F0F0F"/></svg>
+      </a>
+    </div>
+
+    <!-- Contact -->
+    <aside class="contact-panel" id="contactPanel" aria-label="Contact" aria-hidden="true">
+      <h2 class="contact-title fade">Contact</h2>
+      <div class="contact-rows">
+        <div class="contact-row fade" style="--d:.08s"><a class="roll" href="mailto:cetestudio.pro@gmail.com">cetestudio.pro@gmail.com</a></div>
+        <div class="contact-row fade" style="--d:.16s"><a class="roll" href="tel:+33658026687">06 58 02 66 87</a></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Curseur -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor-dot"></span>
+    <span class="cursor-close">Fermer</span>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
