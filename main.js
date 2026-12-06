@@ -376,8 +376,7 @@
     // masque pour l'apparition du logo (montée depuis le bas)
     const svg = logo.querySelector('svg');
     const m = document.createElement('span');
-    m.className = 'split';
-    m.style.display = 'block';
+    m.className = 'split logo-mask';
     const inner = document.createElement('span');
     inner.className = 'ch';
     inner.style.setProperty('--i', 0);
@@ -457,7 +456,7 @@
     claimSmall.classList.remove('in');
     claimSmall.classList.add('out');
     setLogoX(0, 1100);
-    await wait(350);
+    await wait(650); // grand titre décalé de 0,3 s
     claim.classList.add('in');
     await wait(1000);
 

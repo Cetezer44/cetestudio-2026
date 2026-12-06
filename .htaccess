@@ -13,6 +13,12 @@ RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://cete.studio%{REQUEST_URI} [L,R=301]
 
+# Anciennes pages Webflow (projets-clients, expertises…) : redirection 301 vers l'accueil
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ https://cete.studio/ [L,R=301]
+
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType image/jpeg "access plus 1 month"

@@ -163,6 +163,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 /* Masque par mot : le claim peut passer sur deux lignes (mobile) sans que les lettres débordent */
 .split .w { display: inline-block; overflow: hidden; vertical-align: top; white-space: nowrap; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .br-m { display: none; }
+/* Masque du logo « cete » au loader */
+.logo-mask { display: block; overflow: hidden; padding-bottom: 2px; margin-bottom: -2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .split .ch {
   display: inline-block;
