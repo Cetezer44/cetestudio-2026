@@ -63,7 +63,7 @@
     slides = PROJECTS.map((p) => {
     const s = document.createElement('div');
     s.className = 'slide';
-    s.innerHTML = `<div class="drift" style="position:absolute;inset:0"><img src="${p.img}" alt="" decoding="async"></div>`;
+    s.innerHTML = `<div class="drift" style="position:absolute;inset:0"><img src="${p.img}" alt="" decoding="async" loading="eager"></div>`;
     stage.appendChild(s);
     return s;
     });
@@ -180,20 +180,26 @@
   let started = false;
   let frozen = false;
 
+  const FADE = 1400;
   function showSlide(idx, first) {
     const s = slides[mod(idx)];
     slides.forEach((x) => {
       if (x === s) return;
+      clearTimeout(x._t);
       if (x.classList.contains('is-active')) {
-        x.classList.remove('is-active', 'is-entering');
+        // la sortante reste visible sous l'entrante (son mouvement continue), puis disparaît sans transition
+        x.classList.remove('is-active', 'is-instant');
         x.classList.add('is-leaving');
-        setTimeout(() => x.classList.remove('is-leaving'), 1500);
+        x._t = setTimeout(() => x.classList.remove('is-leaving'), FADE + 100);
+      } else {
+        x.classList.remove('is-leaving');
       }
     });
-    s.classList.remove('is-leaving', 'is-entering', 'is-active');
-    void s.offsetWidth; // relance les animations
+    clearTimeout(s._t);
+    s.classList.remove('is-leaving', 'is-active');
+    s.classList.toggle('is-instant', !!first);
+    void s.offsetWidth; // relance le fondu et le mouvement
     s.classList.add('is-active');
-    if (!first) s.classList.add('is-entering');
   }
 
   function go(step, user) {
@@ -396,7 +402,8 @@
 
     // Étape 5 — fondu du fond noir vers le slider
     body.classList.add('is-revealed');
-    showSlide(0); // relance l'entrée "focus pull" de la 1re image
+    showSlide(0, true); // relance le mouvement de la 1re image (le fond noir fait le fondu)
+    slides.forEach((x) => x.querySelector('img').decode?.().catch(() => {})); // images prêtes avant le 1er fondu
     setTimeout(() => claimSmallEl.remove(), 1000);
     await wait(900);
     logo.style.transition = '';
