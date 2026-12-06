@@ -182,7 +182,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 
 .chrome { opacity: 0; transform: translateY(8px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
 .is-revealed .chrome { opacity: 1; transform: none; }
-.is-contact .nav-contact { opacity: 0; pointer-events: none; }
+.is-contact .nav-contact, .is-closing .nav-contact { opacity: 0; pointer-events: none; }
 
 /* ---------- Hover : lettres qui montent et reviennent par le bas ---------- */
 .roll { display: inline-flex; overflow: hidden; vertical-align: top; cursor: none; }
@@ -191,6 +191,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 .roll .l > span + span { position: absolute; left: 0; top: 0; transform: translateY(110%); }
 .roll:hover .l > span:first-child, .roll:focus-visible .l > span:first-child, .contact-hit:hover .roll .l > span:first-child, .contact-hit:focus-visible .roll .l > span:first-child { transform: translateY(-110%); }
 .roll:hover .l > span + span, .roll:focus-visible .l > span + span, .contact-hit:hover .roll .l > span + span, .contact-hit:focus-visible .roll .l > span + span { transform: translateY(0); }
+.band:hover .roll .l > span:first-child, .band:focus-visible .roll .l > span:first-child { transform: translateY(-110%); }
+.band:hover .roll .l > span + span, .band:focus-visible .roll .l > span + span { transform: translateY(0); }
 .roll .l.sp { width: 0.28em; }
 /* line-height sécurité pour le masque */
 .roll { line-height: 1; padding: 0.06em 0; margin: -0.06em 0; }
@@ -201,8 +203,8 @@ button { font: inherit; color: inherit; background: none; border: 0; }
   inset: 0;
   transition: opacity 0.6s var(--ease-out);
 }
-.is-contact .projects { opacity: 0; pointer-events: none; }
-.is-contact .projects * { pointer-events: none !important; }
+.is-contact .projects, .is-closing .projects { opacity: 0; pointer-events: none; }
+.is-contact .projects *, .is-closing .projects * { pointer-events: none !important; }
 
 .list { position: absolute; left: var(--list-left); top: calc(50% + 142px); }
 .row {
@@ -364,6 +366,7 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 }
 .cursor.is-close .cursor-close { transform: scale(1); opacity: 1; }
 .cursor.is-close .cursor-dot { transform: scale(0); }
+.cursor.is-link .cursor-dot { transform: scale(2); } /* 12px sur les liens */
 
 /* ---------- Responsive ---------- */
 /* ---------- Smartphone (maquettes Figma « Mobile ») ---------- */

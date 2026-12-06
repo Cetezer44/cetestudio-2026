@@ -170,7 +170,7 @@
       .map((s, i) => (i ? '<span class="dot"></span>' : '') + `<span>${s}</span>`)
       .join('');
     return `<span class="band-cols up">
-      <span class="band-name">${p.name}</span>
+      <span class="band-name"><span class="roll">${escHTML(p.name)}</span></span>
       <span class="band-services">${services}</span>
       <span class="band-year">${p.year}</span>
     </span>`;
@@ -180,10 +180,11 @@
   function setBand(p, dir, instant) {
     band.href = p.url;
     band.setAttribute('aria-label', `${p.name} — voir le site (nouvel onglet)`);
-    if (instant) { bandInner.innerHTML = bandHTML(p); return; }
+    if (instant) { bandInner.innerHTML = bandHTML(p); bandInner.querySelectorAll('.roll').forEach(roll); return; }
     const next = document.createElement('span');
     next.className = 'band-inner ' + (dir >= 0 ? 'enter' : 'exit');
     next.innerHTML = bandHTML(p);
+    next.querySelectorAll('.roll').forEach(roll);
     band.insertBefore(next, band.firstChild);
     const old = bandInner;
     next.getBoundingClientRect();
@@ -283,6 +284,13 @@
   const openBtn = $('openContact');
 
   function openContact() {
+    if (closeTimer) { // réouverture pendant la fermeture
+      clearTimeout(closeTimer); closeTimer = null;
+      body.classList.remove('is-closing');
+      body.classList.add('is-contact');
+      panel.setAttribute('aria-hidden', 'false');
+      return;
+    }
     if (!started || frozen) return;
     frozen = true;
     clearInterval(timer);
@@ -291,14 +299,23 @@
     panel.setAttribute('aria-hidden', 'false');
     updateCursorMode();
   }
+  // Fermeture : le bloc noir remonte (1 s), puis seulement les infos du slider réapparaissent
+  const PANEL_OUT = 1000;
+  let closeTimer = null;
   function closeContact() {
-    if (!frozen) return;
-    frozen = false;
-    stage.classList.remove('is-frozen');
+    if (!frozen || closeTimer) return;
     body.classList.remove('is-contact');
+    body.classList.add('is-closing');
     panel.setAttribute('aria-hidden', 'true');
-    restartAuto();
-    updateCursorMode();
+    cursor.classList.remove('is-close');
+    closeTimer = setTimeout(() => {
+      closeTimer = null;
+      frozen = false;
+      stage.classList.remove('is-frozen');
+      body.classList.remove('is-closing');
+      restartAuto();
+      updateCursorMode();
+    }, PANEL_OUT);
   }
   openBtn.addEventListener('click', (e) => { e.stopPropagation(); openContact(); });
   $('closeContact').addEventListener('click', (e) => { e.stopPropagation(); closeContact(); });
@@ -345,8 +362,11 @@
   let lastTarget = null;
 
   function updateCursorMode() {
-    const outside = frozen && lastTarget && !panel.contains(lastTarget);
+    const outside = frozen && !closeTimer && lastTarget && !panel.contains(lastTarget);
     cursor.classList.toggle('is-close', !!outside);
+    // grossit sur les liens et boutons
+    const onLink = !outside && lastTarget && lastTarget.closest && lastTarget.closest('a, button');
+    cursor.classList.toggle('is-link', !!onLink);
   }
 
   if (fine) {
